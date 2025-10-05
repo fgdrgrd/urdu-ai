@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اردو اے آئی</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="chat-container">
+    <div class="header">🤖 اردو اے آئی</div>
+    <div class="chat-box" id="chatBox">
+      <div class="message bot">السلام علیکم! میں اردو اے آئی ہوں۔ آپ کس بارے میں بات کرنا چاہیں گے؟</div>
+    </div>
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="اپنا پیغام لکھیں..." />
+      <button id="sendBtn">بھیجیں</button>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById("chatBox");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    async function sendMessage() {
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      // Show user message
+      const userMsg = document.createElement("div");
+      userMsg.className = "message user";
+      userMsg.textContent = text;
+      chatBox.appendChild(userMsg);
+
+      // Clear input
+      userInput.value = "";
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // Show loading
+      const botMsg = document.createElement("div");
+      botMsg.className = "message bot";
+      botMsg.textContent = "سوچ رہا ہوں...";
+      chatBox.appendChild(botMsg);
+
+      try {
+        const response = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer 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"
+          },
+          body: JSON.stringify({
+            model: "gpt-3.5-turbo",
+            messages: [
+              { role: "system", content: "آپ ایک مددگار اردو چیٹ بوٹ ہیں جو صارف کے سوالات کے جوابات اردو میں دیتا ہے۔" },
+              { role: "user", content: text }
+            ]
+          })
+        });
+
+        const data = await response.json();
+        const reply = data.choices?.[0]?.message?.content || "معذرت، میں جواب نہیں دے سکا۔";
+
+        botMsg.textContent = reply;
+      } catch (error) {
+        botMsg.textContent = "خرابی پیش آئی، براہ کرم دوبارہ کوشش کریں۔";
+        console.error(error);
+      }
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    sendBtn.onclick = sendMessage;
+    userInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+  </script>
+</body>
+</html>
